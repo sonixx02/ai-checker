@@ -91,7 +91,7 @@ Each names which file is at fault.
 
 ## Running costs, and what happens when the key runs out
 
-The deployed app uses the operator's Gemini key, so visitors spend the
+When deployed, the app uses the operator's Gemini key, so visitors spend the
 operator's quota. One full run of a seven-page answer sheet costs nine model
 calls: one for the question paper, seven for the answer pages, one for the
 join. The Gemini free tier allows roughly 10 requests per minute and a few
@@ -110,8 +110,7 @@ If the built-in key is exhausted the app fails with the provider's own error
 rather than silently degrading, and the visitor can switch to their own key
 without reloading or losing the current result.
 
-There is no server-side rate limiting or authentication, because the brief
-excludes both. A public deployment is therefore usable by anyone who has the
+There is no server-side rate limiting or authentication, in the current implementation. A public deployment is therefore usable by anyone who has the
 link, bounded only by the quota of whichever key is in use.
 
 ## What it does not support
@@ -130,7 +129,7 @@ link, bounded only by the quota of whichever key is in use.
 - **Persistence.** Nothing is stored on a server. The browser keeps a small
   cache of recent results so repeats are free, but reloading with different
   files starts fresh, and no database is used.
-- **Server-side rate limiting or authentication.** Excluded by the brief.
+- **Server-side rate limiting or authentication.** Not currently implemented.
 - **More than one student.** One answer sheet per run.
 
 ## Approach
@@ -138,8 +137,7 @@ link, bounded only by the quota of whichever key is in use.
 ### Three passes, not one
 
 The obvious design is one call: "here are the questions, here is the sheet,
-find each answer." It was rejected because the brief grades three edge cases
-that such a prompt structurally cannot handle well — answers out of order,
+find each answer." It was rejected because this approach does not reliably handle three important edge cases — answers out of order,
 unanswered questions, and answers matching no question. Framing the task around
 questions means the model is never asked about writing that belongs to no
 question, so it usually will not mention it.
@@ -171,10 +169,7 @@ images.
 ### Where state lives
 
 The browser holds the files, the page rasters, and all derived state. The API
-routes are stateless — input in, validated JSON out. This satisfies "no
-database, in-memory is sufficient" by having no server-side memory at all,
-which also avoids the problem that serverless invocations do not share memory
-with each other.
+routes are stateless — input in, validated JSON out. This avoids shared server-side state across serverless invocations.
 
 ### How the highlight works
 
@@ -195,7 +190,7 @@ contains the answer reads as correct; a tight box that clips it reads as broken.
 
 ### Sub-part handling
 
-`3 (a)` and `3 (b)` become two entries, as the brief requires. The model
+`3 (a)` and `3 (b)` become two entries, to preserve question-level mapping. The model
 sometimes also emits the shared stem as a third row with no marks. That row can
 never be answered, so `lib/normalizeQuestions.ts` drops it and carries its text
 onto each sub-part as `context`, which is passed to the grading step but not
@@ -250,9 +245,9 @@ The pipeline has also been run end to end through OpenRouter on
 - Matching is done against the uploaded question paper only. Answer booklets
   often print the question above the answer; those printed questions are not
   used, so an answer to one of them is reported as unmatched.
-- Upload limit is 10MB per file, matching the design.
+- Upload limit is 10MB per file.
 - The sidebar navigation, school card, notifications and avatar are static.
-  The brief excludes authentication and persistence, so nothing sits behind them.
+  Authentication and server-side persistence are not implemented.
 - Accuracy has been measured against one constructed test pair, not a corpus.
 
 ## Project layout
