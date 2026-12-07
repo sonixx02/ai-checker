@@ -1,11 +1,9 @@
-# AI Assessment Extraction & Answer Mapping — Assignment
+# Original Project Requirements
 
 Source: https://app.notion.com/p/AI-Assessment-Extraction-Answer-Mapping-Assignment-f63caaa84b0945168db6717563d4d87b
 
 Figma: https://www.figma.com/design/GEjt1rt1s7AXvkcr4t8muE/VedaAI-Hiring-Assignment?node-id=0-1
-Submission form: https://forms.gle/vFXzf3kcLmGougMr5
-
-## Assignment
+## Problem statement
 
 Build a web page that allows a teacher to upload:
 
@@ -42,8 +40,7 @@ Grading/Feedback
 ## Design
 
 A Figma design has been provided as a reference for the expected interface and
-overall experience. You are expected to follow the provided design closely
-while implementing the product.
+overall experience. The original exercise used this design as its interface reference.
 
 ## Technical constraints
 
@@ -53,17 +50,9 @@ while implementing the product.
 - No authentication required
 - No database required
 - In-memory storage is sufficient
-- The application must be deployed and accessible through a live URL
+- The original exercise requested a live deployment
 
-## Submission
-
-- Live deployed URL
-- GitHub repository
-- Brief explanation of approach
-- AI model/API used
-- Any important assumptions or limitations
-
-## What is evaluated
+## Evaluation criteria
 
 - Accuracy of question extraction
 - Accuracy of answer mapping
