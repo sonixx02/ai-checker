@@ -1,8 +1,7 @@
 # Design: AI Assessment Extraction & Answer Mapping
 
 Date: 2026-08-27
-Status: awaiting review
-Budget: 1-2 days
+Status: historical design proposal; see the current README for implemented features.
 
 ## Summary
 
@@ -20,8 +19,7 @@ over the answer sheet.
 
 ## Why three passes
 
-The brief grades edge-case handling explicitly: answers out of order, unanswered
-questions, and answers matching no question.
+The design prioritizes answers out of order, unanswered questions and answers matching no question.
 
 A single question-anchored pass ("for each question, find its answer") makes
 those cases depend on the model volunteering information it was not asked for.
@@ -33,8 +31,7 @@ afterwards, turns all three into set operations over two independent lists. The
 cost is one extra API call.
 
 The join is text-only. It can be re-run against cached extraction output in
-seconds, which makes the hardest step the cheapest one to iterate on. On a
-two-day budget that matters more than call count.
+seconds, which makes the hardest step the cheapest one to iterate on. This makes iteration on mapping less expensive.
 
 ## Execution model
 
@@ -177,37 +174,17 @@ States not present in the Figma, added to meet stated requirements:
 
 Mobile collapses the two panes into the segmented toggle from the mock.
 
-## Deliberately faked
+## Static interface elements
 
 Home, My Classroom, Assignments, My Library, Settings, the school card,
 notifications, avatar, the toolkit pill, and the breadcrumb are static. No
-routes behind them. They match the design at near-zero cost; wiring them would
-spend hours on what the brief excluded.
+routes behind them. These are visual placeholders, not implemented navigation or account features.
 
 ## Stack
 
 Next.js, TypeScript, Tailwind, `pdfjs-dist` for client rasterization,
 `@google/genai` with zod schemas enforced on every response. Deployed on
 Vercel.
-
-## Order of work
-
-Day 1, correctness:
-1. Build test data: a question paper with genuine 11(a)/11(b) sub-parts, and a
-   handwritten sheet containing an out-of-order answer, a skipped question, an
-   answer to nothing, and an answer crossing a page break.
-2. Scaffold, PDF rasterization, upload screens.
-3. Passes 1 and 2 against the real files, output inspected directly.
-4. Pass 3 and the set arithmetic.
-
-Day 2, presentation:
-5. Mapping screen and highlight overlay.
-6. Processing substages, the four edge-case states, mobile toggle.
-7. Deploy, run the full flow against the live URL, write submission notes.
-
-Accuracy precedes chrome. Running short on day 2 ships a plainer screen that
-maps correctly. The reverse ships a polished screen that highlights the wrong
-place, which is the first thing a reviewer will click.
 
 ## Expected failure modes
 
@@ -218,9 +195,9 @@ Model confidence may be poorly calibrated. If the threshold proves useless the
 flagging is dropped rather than shipped as a misleading badge, and said so.
 
 Test material is synthetic and not real student handwriting. Stated plainly in
-the submission rather than implying broader validation.
+the documentation rather than implying broader validation.
 
-## Assumptions for the submission
+## Design assumptions
 
 - Printed question papers, standard single-column layout. Multi-column and
   rotated scans out of scope.
@@ -233,8 +210,3 @@ the submission rather than implying broader validation.
 - Confidence flagging is heuristic. Low-confidence rows are surfaced for
   teacher review rather than silently mapped.
 
-## Open
-
-- Deadline unknown.
-- Whether reviewers will upload their own material or evaluate the submitted
-  samples. Assumed the former.
